@@ -12,24 +12,3 @@ import java.util.List;
 interface StockPricingStrategy {
     double totalPrice(String stockName, double unitPrice, double quantity, List<String> recommendedStocks);
 }
-
-/** Regular users pay the market price. */
-class StandardPricing implements StockPricingStrategy {
-    @Override
-    public double totalPrice(String stockName, double unitPrice, double quantity, List<String> recommendedStocks) {
-        return quantity * unitPrice;
-    }
-}
-
-/** Premium users get a discount on stocks the bank recommends. */
-class PremiumPricing implements StockPricingStrategy {
-    static final double RECOMMENDED_DISCOUNT = 0.05;
-
-    @Override
-    public double totalPrice(String stockName, double unitPrice, double quantity, List<String> recommendedStocks) {
-        if (recommendedStocks.contains(stockName)) {
-            return quantity * unitPrice * (1 - RECOMMENDED_DISCOUNT);
-        }
-        return quantity * unitPrice;
-    }
-}

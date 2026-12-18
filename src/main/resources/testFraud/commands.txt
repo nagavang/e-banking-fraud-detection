@@ -1,0 +1,18 @@
+CREATE USER aliya@email.com Aliya Nurlanova Abay Ave 10 Almaty
+CREATE USER timur@email.com Timur Seitov Satpaev St 22 Almaty
+ADD FRIEND aliya@email.com timur@email.com
+ADD ACCOUNT aliya@email.com USD
+ADD ACCOUNT timur@email.com USD
+ADD MONEY aliya@email.com USD 100000
+TRANSFER MONEY aliya@email.com timur@email.com USD 60000
+TRANSFER MONEY aliya@email.com timur@email.com USD 1000
+TRANSFER MONEY timur@email.com aliya@email.com USD 950
+TRANSFER MONEY aliya@email.com timur@email.com USD 10
+TRANSFER MONEY aliya@email.com timur@email.com USD 10
+TRANSFER MONEY aliya@email.com timur@email.com USD 10
+TRANSFER MONEY aliya@email.com timur@email.com USD 10
+TRANSFER MONEY aliya@email.com timur@email.com USD 10
+LIST PORTFOLIO aliya@email.com
+LIST PORTFOLIO timur@email.com
+LIST ALERTS aliya@email.com
+LIST ALERTS timur@email.com

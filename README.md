@@ -1,62 +1,86 @@
-# e-Banking System
+# e-Banking System with Fraud Detection
 
-## Introduction
+Учебный проект по курсу проектирования ПО (паттерны проектирования).
+Тема: Online Banking and Fraud Detection System.
 
-This project is a simulation of e-Banking system that allows users to create accounts, add friends, add funds, open accounts in different currencies, exchange currencies, transfer money, buy stocks and recommend stocks  based pm Simple Moving Averages (SMA).
+Основа: открытый проект [robertpaulp/e-banking-system](https://github.com/robertpaulp/e-banking-system)
+(консольный e-banking на Java). Исходная версия сохранена в git под тегом `original`,
+все изменения видны командой `git diff original`.
 
-The project main focus was to implement **design patterns** and **design principles** in the codebase. Also, the bonus feature of **premium option** required to create a test.
+## Запуск
 
-## Features
+Нужна Java 17 или новее.
 
+- IntelliJ IDEA: File > Open > папка проекта, дождаться импорта Gradle, запустить `Main` или тесты.
+- Терминал: `./gradlew test` (Windows: `gradlew.bat test`).
+- Пример запуска программы:
+  `./gradlew run --args="common/exchangeRates.csv testFraud/stockValues.csv testFraud/commands.txt"`
 
-| Name of the Command                                                                                                                    | Command                                                                  | Result                                                                                                                                                                                                                      | Erros                                                                                                                                                                                                                                                                                                                                                                                                            |
-|----------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Create an user                                                                                                                         | CREATE USER `<email> <firstname> <lastname> <address>`                   | *Won't display anything to the terminal*.                                                                                                                                                                                   | The e-mail address needs to be **unique**. If a user is created with an existing email address, the error will be displayed: `User with <email> already exists`.                                                                                                                                                                                                                                                 |
-| Add a friend                                                                                                                           | ADD FRIEND  `<emailUser> <emailFriend>`                                  | *Won't display anything to the terminal*.                                                                                                                                                                                   | If the *user* or the *user to be added* as a friend **does not exist**, the error will be displayed: `User with <emailUser> doesn’t exist`. If the user has **already been added** as a friend, the error will be displayed: `User with <emailFriend> is already a friend`.                                                                                                                                      |
-| Add an account                                                                                                                         | ADD ACCOUNT `<email> <currency>`                                         | *Won't display anything to the terminal*.                                                                                                                                                                                   | If an account with the **same currency already exists**, the error will be displayed: `Account in currency <currency> already exists for user`.                                                                                                                                                                                                                                                                  |
-| Add funds                                                                                                                              | ADD MONEY `<email> <currency> <amount>`                                  | *Won't display anything to the terminal*.                                                                                                                                                                                   | The funds will always be added successfully (the amount is a positive value, the user exists in the system, and the currency type is supported).                                                                                                                                                                                                                                                                 |
-| Exchange currencies                                                                                                                    | EXCHANGE MONEY `<email> <sourceCurrency> <destinationCurrency> <amount>` | *Won't display anything to the terminal*.                                                                                                                                                                                   | If there are **not enough funds** in the account with `<sourceCurrency>` to make the exchange, the error will be displayed: `Insufficient amount in account <sourceCurrency> for exchange`. If the amount **transferred exceeds 50%** of the current value of the source account, a **1% fee** will be applied to the transfer (for the source account from which the money is being transferred).               |
-| Transfer money to a friend                                                                                                             | TRANSFER MONEY `<email> <friendEmail> <currency> <amount>`               | *Won't display anything to the terminal*.                                                                                                                                                                                   | If there are **not enough funds** in the account with `<currency>` to make the transfer, the error will be displayed: `Insufficient amount in account <currency> for transfer`. If the user with `<email>` is **not friends** with `<friendEmail>`, the error will be displayed: `You are not allowed to transfer money to <emailFriend>`.                                                                       |
-| Buy stocks                                                                                                                             | BUY STOCKS `<email> <company> <noOfStocks>`                              | *Won't display anything to the terminal*.                                                                                                                                                                                   | If there are **not enough funds** in the account with `<currency>` to buy the stocks, the error will be displayed: `Insufficient amount in account for buying stocks`.                                                                                                                                                                                                                                           |
-| Get recommendation regarding stocks                                                                                                    | RECOMMEND STOCKS                                                         | { <br> “stocksToBuy”: [ <br> “AAPL”, <br> “TSLA” <br> ] <br> }                                                                                                                                                              | The recommendation algorithm will be based on a simplified version of the *Simple Moving Averages (SMAs) Crossover Strategy*. <br> - Calculate the short-term SMA (last 5 days). <br> - Calculate the long-term SMA (last 10 days). <br> - If the short-term average is higher than the long-term average, the stock is added to the recommendation list. To obtain the values, use the file `stocksValues.csv.` |
-| List user attributes                                                                                                                   | LIST USER `<email>`                                                      | { <br> “email”: “john.doe@email.com”, <br> “firstname”: “John”, <br> “lastname”: “Doe”, <br> “address”: “8 Rocky River Road Auburn, NY 13021”, <br> “friends”: [ <br> “lili@email.com”, <br> “mike@email.com” <br> ] <br> } | If the *user* doesn't exist, the error will be displayed: `User with <emailUser> doesn't exist`.                                                                                                                                                                                                                                                                                                                 |
-| List portfolio                                                                                                                         | LIST PORTFOLIO `<email>`                                                 | "stocks":[ <br> { <br> "stockName":"TSLA", <br> "amount":20 <br> } <br> ], <br> "accounts":[ <br> { <br> "currencyName":"USD", <br> "amount":"200.10" <br>} <br> ] <br> }                                                   | If the *user* doesn't exist, the error will be displayed: `User with <emailUser> doesn't exist`.                                                                                                                                                                                                                                                                                                                 |
-| Buy *PREMIUM OPTION* <br><br> * A fee of 100 USD will be charged for the premium option as a one-time payment at the time of purchase. | BUY PREMIUM `<email>`                                                    | *Won't display anything to the terminal*.                                                                                                                                                                                   | If the *user* doesn't exist, the error will be displayed: `User with <email> doesn’t exist`. If there are **not enough funds in the USD account** to purchase the premium option, the error will be displayed: `Insufficient amount in account for buying premium option`.                                                                                                                                       |
+Аргументы читаются относительно `src/main/resources`.
 
-- If a user has purchased the `premium option`, they will have the following advantages:
-   - There will **no longer be a fee** for currency exchange (a normal account incurs a 1% fee if the exchanged amount exceeds half of the value of the source account).
-   - Users will benefit from **preferential prices** when buying stocks. Thus, for stocks recommended by the eBanking application, a 5% discount will be applied to the purchase price.
+## Команды
 
-## Design Patterns and Principles
+| Команда | Что делает |
+|---|---|
+| `CREATE USER <email> <имя> <фамилия> <адрес>` | создать пользователя |
+| `ADD FRIEND <email> <emailДруга>` | добавить друга (переводы только друзьям) |
+| `LIST USER <email>` | данные пользователя |
+| `ADD ACCOUNT <email> <валюта>` | открыть счёт: USD, EUR, GBP, JPY, CAD |
+| `ADD MONEY <email> <валюта> <сумма>` | пополнить счёт |
+| `EXCHANGE MONEY <email> <из> <в> <сумма>` | обмен валют (1% комиссии, если больше 50% баланса) |
+| `TRANSFER MONEY <email> <emailДруга> <валюта> <сумма>` | перевод другу, проходит антифрод |
+| `LIST PORTFOLIO <email>` | счета и акции |
+| `BUY STOCKS <email> <компания> <кол-во>` | купить акции со счёта USD |
+| `RECOMMEND STOCKS` | рекомендации по пересечению SMA(5) и SMA(10) |
+| `BUY PREMIUM <email>` | премиум за 100 USD: без комиссии за обмен, скидка 5% на рекомендованные акции |
+| `LIST ALERTS <email>` | новая: подозрительные переводы пользователя |
 
-### Design Patterns
-- **Decorator Pattern**:
-    - Used in `Account.java` where `BasicAccount` and its subclasses (`USDAccount`, `EURAccount`, etc.) implement the `Account` interface.
+## Паттерны проектирования
 
+| Группа | Паттерн | Где | Какую проблему решает |
+|---|---|---|---|
+| Порождающие | Singleton | `Users` | один реестр пользователей; конструктор сделан private (в оригинале был public) |
+| | Factory (Simple Factory с реестром) | `AccountFactory` | заменил switch по валютам; новая валюта добавляется одной строкой |
+| | Builder | `fraud/Transaction` | транзакция из 6 полей создаётся читаемо и проверяется до создания |
+| Структурные | Decorator | `Account`, `AccountDecorator`, `PremiumAccount` | премиум включается во время работы, без флага `statusPremium` по всему коду |
+| | Adapter | `NationalBankRatesAdapter` | внешний источник курсов (котировки в тенге) подключается вместо CSV без изменений в остальном коде |
+| Поведенческие | Command | `Command`, `CommandRegistry`, `CommandInvoker` | одна команда = один класс; новая команда = новый класс + одна строка регистрации |
+| | Strategy | `StockPricingStrategy`, `StandardPricing`, `PremiumPricing` | разные правила цены акций без if/else |
+| | Template Method | `Account.exchangeMoney` + хук `calculateExchangeFee` | алгоритм обмена в одном месте, комиссия переопределяется |
+| | Chain of Responsibility | `fraud/FraudRule` и правила | правила антифрода подключаются, отключаются и переставляются независимо |
+| | Observer | `FraudDetectionService`, `FraudAlertListener`, `AlertLog`, `EmailAlertNotifier` | уведомления о подозрительных переводах без жёсткой связи с получателями |
 
+## Антифрод (пакет `org.poo.cb.fraud`)
 
-- **Command Pattern**:
-    - Implemented in `Command.java` with the `Command` interface and its concrete implementations (`UserCommand`, `AccountCommand`, `StockCommand`).
+Цепочка правил по умолчанию (порядок важен: первое сработавшее правило решает):
 
+1. `BlacklistRule`: отправитель или получатель в чёрном списке, BLOCK
+2. `AmountLimitRule`: перевод больше 50 000 USD в пересчёте по курсу, BLOCK
+3. `VelocityRule`: больше 5 переводов за минуту, REVIEW
+4. `BalanceDrainRule`: перевод больше 90% баланса, REVIEW
 
-- **Singleton Pattern**:
-    - Used in `Users.java` to ensure only one instance of the `Users` class exists.
+BLOCK отменяет перевод, REVIEW пропускает перевод, но оповещает подписчиков.
+Пример сценария: `src/main/resources/testFraud/commands.txt`.
 
+## Что исправлено по сравнению с оригиналом
 
-- **Strategy Pattern**:
-    - Implemented in `Stocks.java` with the `Stocks` interface and its concrete implementations (`BuyStock`, `RecommendStock`).
+- 5 одинаковых классов `USDAccount`, `EURAccount`, ... с копией метода `exchangeMoney` заменены одним `BasicAccount`.
+- Покупка акций без денег всё равно добавляла акции в портфель.
+- Каждая ошибка печаталась дважды: конструктор исключения сам печатал сообщение.
+- Пустая строка в файле команд роняла разбор всего файла.
+- После неизвестной команды повторно выполнялась предыдущая.
+- Конструктор Singleton был public.
+- `RecommendStock` наследовал `StockCollection` без причины; удалён неиспользуемый класс `Actions`.
+- Сборка упрощена до чистой Java (убраны Kotlin-плагин и foojay).
 
-### SOLID Principles
+Исходные тесты сравнивали вывод только до первой не-JSON строки, поэтому эти ошибки не ловили.
+Новый `ReferenceOutputTest` сверяет весь вывод с эталонами: совпадают 7 наборов из 9 исходных
+(у оригинала было 3 из 9) плюс новый `testFraud`. `test8` не включён: его эталон противоречит
+правилу SMA из задания на данных `test8/stockValues.csv`.
 
-- **Single Responsibility Principle (SRP)**:
-    - Each class has a single responsibility, such as `Users` for managing user data, `Portofolio` for managing accounts and stocks, and `ExchangeRates` for handling exchange rates.
+## Тесты
 
-- **Open/Closed Principle (OCP)**:
-    - Classes like `Account` and `Command` are open for extension but closed for modification. New account types or commands can be added without modifying existing code.
-
-- **Interface Segregation Principle (ISP)**:
-    - The `Account` interface ensures that classes implementing it only need to provide relevant methods.
-
-- **Dependency Inversion Principle (DIP)**:
-    - High-level modules (`Main.java`) depend on abstractions (`Command`, `Account`) rather than concrete implementations.
-
+- `TestEBankingApp`: исходные тесты, без изменений
+- `ReferenceOutputTest`: строгая сверка вывода с эталонами
+- `PatternsTest`: фабрика, Singleton, Decorator, Template Method, Strategy, Adapter, Command
+- `fraud/FraudDetectionTest`: Builder, правила, порядок цепочки, Observer

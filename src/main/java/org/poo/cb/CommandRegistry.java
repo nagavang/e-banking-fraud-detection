@@ -28,6 +28,7 @@ final class CommandRegistry {
                 .register("TRANSFER MONEY", new TransferMoneyCommand())
                 .register("LIST PORTFOLIO", new ListPortfolioCommand())
                 .register("BUY STOCKS", new BuyStocksCommand())
-                .register("RECOMMEND STOCKS", new RecommendStocksCommand());
+                .register("RECOMMEND STOCKS", new RecommendStocksCommand())
+                .register("LIST ALERTS", new ListAlertsCommand());
     }
 }

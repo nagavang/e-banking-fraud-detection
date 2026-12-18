@@ -1,0 +1,5 @@
+Transfer blocked by fraud detection: amount 60000.00 USD exceeds limit 50000.00 USD
+{"stocks":[],"accounts":[{"currencyName":"USD","amount":"99900.00"}]}
+{"stocks":[],"accounts":[{"currencyName":"USD","amount":"100.00"}]}
+{"email":"aliya@email.com","alerts":[{"rule":"AmountLimitRule","decision":"BLOCK","receiver":"timur@email.com","amount":"60000.00","currency":"USD","reason":"amount 60000.00 USD exceeds limit 50000.00 USD"},{"rule":"VelocityRule","decision":"REVIEW","receiver":"timur@email.com","amount":"10.00","currency":"USD","reason":"6 transfers in the last 60 s (limit 5)"}]}
+{"email":"timur@email.com","alerts":[{"rule":"BalanceDrainRule","decision":"REVIEW","receiver":"aliya@email.com","amount":"950.00","currency":"USD","reason":"transfer is 95% of the balance (limit 90%)"}]}
