@@ -2,137 +2,46 @@ package org.poo.cb;
 
 import org.jetbrains.annotations.NotNull;
 
-// Decorator Pattern
+/**
+ * Bank account in one currency.
+ *
+ * Patterns:
+ *  - Decorator: this is the Component interface. {@link BasicAccount} is the
+ *    concrete component, {@link AccountDecorator} / {@link PremiumAccount}
+ *    add behaviour at runtime without subclassing.
+ *  - Template Method: {@link #exchangeMoney} fixes the steps of a currency
+ *    exchange; the fee step is the hook {@link #calculateExchangeFee}.
+ */
 public interface Account {
-    void transferMoney(double money, @NotNull Account account);
-    void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium) throws Exceptions;
 
-    void addMoney(double money);
+    String getAccountType();
 
     double getMoney();
 
-    String getAccountType();
-}
+    void addMoney(double money);
 
-class BasicAccount implements Account {
-    protected double money;
-    protected String accountType;
+    /**
+     * Hook of the template method: fee charged for exchanging
+     * {@code wishedAmount} units of this account's currency.
+     */
+    double calculateExchangeFee(double wishedAmount);
 
-    public BasicAccount() {
-        this.money = 0;
-    }
-
-    public double getMoney() {
-        return money;
-    }
-
-    public String getAccountType() {
-        return accountType;
-    }
-
-    public void addMoney(double money) {
-        this.money += money;
-    }
-
-    public void transferMoney(double money, @NotNull Account account) {
-        this.money -= money;
-        account.addMoney(money);
-    }
-
-    public void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium) throws Exceptions {}
-
-}
-
-class USDAccount extends BasicAccount {
-    public USDAccount() {
-        this.money = 0;
-        this.accountType = "USD";
-    }
-    @Override
-    public void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium)  throws Exceptions {
+    /**
+     * Template method. Exchanges money into {@code target}.
+     *
+     * @param money        amount the target account must receive (target currency)
+     * @param target       account that receives the money
+     * @param exchangeRate units of this account's currency per 1 unit of target currency
+     */
+    default void exchangeMoney(double money, @NotNull Account target, double exchangeRate) throws Exceptions {
         double wishedAmount = money * exchangeRate;
-        if ( wishedAmount > this.money)
-            throw new Exceptions.InsufficientFundsForExchange("Insufficient amount in account " + this.accountType +" for exchange\n");
-        if ( wishedAmount > this.money * 0.5 && !statusPremium) {
-            this.money -= (wishedAmount) * 0.01;
+        if (wishedAmount > getMoney()) {
+            throw new Exceptions.InsufficientFundsForExchange(
+                    "Insufficient amount in account " + getAccountType() + " for exchange\n");
         }
-        this.money -= money * exchangeRate;
-        account.addMoney(money);
-    }
-}
-
-class EURAccount extends BasicAccount {
-    public EURAccount() {
-        this.money = 0;
-        this.accountType = "EUR";
-    }
-
-    @Override
-    public void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium) throws Exceptions {
-        double wishedAmount = money * exchangeRate;
-        if ( wishedAmount > this.money)
-            throw new Exceptions.InsufficientFundsForExchange("Insufficient amount in account " + this.accountType +" for exchange\n");
-        if ( wishedAmount > this.money * 0.5 && !statusPremium) {
-            this.money -= (wishedAmount) * 0.01;
-        }
-        this.money -= money * exchangeRate;
-        account.addMoney(money);
-    }
-}
-
-class GBPAccount extends BasicAccount {
-    public GBPAccount() {
-        this.money = 0;
-        this.accountType = "GBP";
-    }
-
-    @Override
-    public void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium) throws Exceptions {
-        double wishedAmount = money * exchangeRate;
-        if ( wishedAmount > this.money)
-            throw new Exceptions.InsufficientFundsForExchange("Insufficient amount in account " + this.accountType +" for exchange\n");
-        if ( wishedAmount > this.money * 0.5 && !statusPremium) {
-            this.money -= (wishedAmount) * 0.01;
-        }
-        this.money -= money * exchangeRate;
-        account.addMoney(money);
-    }
-}
-
-class JPYAccount extends BasicAccount {
-    public JPYAccount() {
-        this.money = 0;
-        this.accountType = "JPY";
-    }
-
-    @Override
-    public void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium) throws Exceptions {
-        double wishedAmount = money * exchangeRate;
-        if ( wishedAmount > this.money)
-            throw new Exceptions.InsufficientFundsForExchange("Insufficient amount in account " + this.accountType +" for exchange\n");
-        if ( wishedAmount > this.money * 0.5 && !statusPremium) {
-            this.money -= (wishedAmount) * 0.01;
-        }
-        this.money -= money * exchangeRate;
-        account.addMoney(money);
-    }
-}
-
-class CADAccount extends BasicAccount {
-    public CADAccount() {
-        this.money = 0;
-        this.accountType = "CAD";
-    }
-
-    @Override
-    public void exchangeMoney(double money, @NotNull Account account, String currency, double exchangeRate, boolean statusPremium) throws Exceptions {
-        double wishedAmount = money * exchangeRate;
-        if ( wishedAmount > this.money)
-            throw new Exceptions.InsufficientFundsForExchange("Insufficient amount in account " + this.accountType +" for exchange\n");
-        if ( wishedAmount > this.money * 0.5 && !statusPremium) {
-            this.money -= (wishedAmount) * 0.01;
-        }
-        this.money -= money * exchangeRate;
-        account.addMoney(money);
+        double fee = calculateExchangeFee(wishedAmount);
+        addMoney(-fee);
+        addMoney(-wishedAmount);
+        target.addMoney(money);
     }
 }

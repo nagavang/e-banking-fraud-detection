@@ -84,7 +84,7 @@ class CreatePremiumUserCommand {
                 System.out.println("Insufficient amount in account for buying premium option");
                 return;
             }
-            user.setStatusPremium(true);
+            user.upgradeToPremium();
             account.addMoney(-100);
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
@@ -153,7 +153,7 @@ class ExchangeMoneyCommand {
         try {
             Users.User user = users.getUser(args[2]);
             Portofolio portofolio = user.getPortofolio();
-            portofolio.exchangeMoney(Double.parseDouble(args[5]), args[3], args[4], exchangeRates, user.getStatusPremium());
+            portofolio.exchangeMoney(Double.parseDouble(args[5]), args[3], args[4], exchangeRates);
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -218,7 +218,7 @@ class BuyStocksCommand {
             BuyStock buyStock = new BuyStock(args[3]);
             Double amount = Double.parseDouble(args[4]);
             buyStock.performAction(stockCollection.getStocks());
-            buyStock.modifyStocks(portofolio, args[3], amount, user.getStatusPremium(), recommendStock.getRecommendedStockList());
+            buyStock.modifyStocks(portofolio, args[3], amount, user.getPricingStrategy(), recommendStock.getRecommendedStockList());
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }

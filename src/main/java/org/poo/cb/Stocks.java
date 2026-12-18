@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.TreeMap;
 
 // Strategy Pattern
@@ -54,8 +55,7 @@ class StockCollection {
     }
 
     public void setStockPricesFromFile(String fileName) {
-        try {
-            BufferedReader br = new BufferedReader(new FileReader("src/main/resources/" + fileName));
+        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/" + fileName))) {
             String line = br.readLine();
 
             //Getting the dates
@@ -77,7 +77,6 @@ class StockCollection {
 
                 line = br.readLine();
             }
-            br.close();
         } catch (Exception e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -106,24 +105,17 @@ class BuyStock implements Stocks {
         this.latestPrice = latestPrice;
     }
 
-    public void modifyStocks(@NotNull Portofolio portofolio, String stockName, Double quantity, boolean statusPremium, ArrayList<String> recommendedStockList) throws Exceptions {
-        portofolio.addStock(stockName, quantity);
+    public void modifyStocks(@NotNull Portofolio portofolio, String stockName, Double quantity,
+                             @NotNull StockPricingStrategy pricing, List<String> recommendedStockList) throws Exceptions {
         Account account = portofolio.getAccount("USD");
-        double accountMoney = account.getMoney();
 
-        if (accountMoney < quantity * getLatestPrice()) {
+        if (account.getMoney() < quantity * getLatestPrice()) {
             throw new Exceptions.InsufficientFundsForStocks("Insufficient amount in account for buying stock");
         }
-
-        if (statusPremium) {
-            if (recommendedStockList.contains(stockName)) {
-                account.addMoney(quantity * getLatestPrice() * -0.95);
-            } else {
-                account.addMoney(quantity * getLatestPrice() * -1.00);
-            }
-        } else {
-            account.addMoney(quantity * getLatestPrice() * -1.00);
-        }
+        account.addMoney(-pricing.totalPrice(stockName, getLatestPrice(), quantity, recommendedStockList));
+        // Fixed: the original added the stocks to the portfolio before the funds check,
+        // so a user without money still received the shares.
+        portofolio.addStock(stockName, quantity);
     }
 
     @Override
@@ -135,7 +127,7 @@ class BuyStock implements Stocks {
 }
 
 // Strategy Pattern
-class RecommendStock extends StockCollection implements Stocks{
+class RecommendStock implements Stocks {
     private ArrayList<String> recommendedStockList = new ArrayList<>();
 
     public RecommendStock(@NotNull TreeMap<String, Stock> stockCollection) {

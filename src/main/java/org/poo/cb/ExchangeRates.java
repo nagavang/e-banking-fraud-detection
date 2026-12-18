@@ -4,11 +4,8 @@ import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
 
-public class ExchangeRates {
-
-    private enum Currency {
-        EUR, GBP, JPY, CAD, USD
-    }
+/** Exchange rates read from a CSV file. */
+public class ExchangeRates implements ExchangeRateProvider {
 
     private final Map<String, Double[]> exchangeRates = new HashMap<>();
 
@@ -19,8 +16,7 @@ public class ExchangeRates {
     }
 
     public void setExchangeRateFromFile(String fileName) {
-        try {
-            BufferedReader br = new BufferedReader(new FileReader("src/main/resources/" + fileName));
+        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/" + fileName))) {
             String line;
 
             br.readLine();
@@ -40,6 +36,7 @@ public class ExchangeRates {
         }
     }
 
+    @Override
     public double getExchangeRate(String currency, String currencyTo) {
         Double[] exchangeRatesValues = exchangeRates.get(currency);
 

@@ -7,16 +7,18 @@ import java.util.HashMap;
 
 public class Users {
 
-    // Using Singleton Design Pattern
+    // Singleton: one user registry for the whole application.
     private static Users instance;
 
     private final HashMap<String, User> users = new HashMap<>();
     private final HashMap<String, String> friends = new HashMap<>();
 
-    public Users() {
+    // Private: in the original project the constructor was public,
+    // so anyone could bypass getInstance() and break the Singleton.
+    private Users() {
     }
 
-    public static Users getInstance() {
+    public static synchronized Users getInstance() {
         if (instance == null) {
             instance = new Users();
         }
@@ -117,8 +119,14 @@ public class Users {
             return statusPremium;
         }
 
-        public void setStatusPremium(boolean statusPremium) {
-            this.statusPremium = statusPremium;
+        /** Premium = no exchange fee (Decorator on accounts) + discounted stocks (Strategy). */
+        public void upgradeToPremium() {
+            this.statusPremium = true;
+            portofolio.upgradeToPremium();
+        }
+
+        public StockPricingStrategy getPricingStrategy() {
+            return statusPremium ? new PremiumPricing() : new StandardPricing();
         }
     }
 }
