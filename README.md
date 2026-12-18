@@ -1,87 +1,87 @@
 # e-Banking System with Fraud Detection
 
-Учебный проект по курсу проектирования ПО (паттерны проектирования).
-Тема: Online Banking and Fraud Detection System.
+Course project for Software Design (design patterns).
+Topic: Online Banking and Fraud Detection System.
 
-Основа: открытый проект [robertpaulp/e-banking-system](https://github.com/robertpaulp/e-banking-system)
-(консольный e-banking на Java). Исходная версия сохранена в git под тегом `original`,
-все изменения видны командой `git diff original`.
+Based on the open-source project [robertpaulp/e-banking-system](https://github.com/robertpaulp/e-banking-system)
+(a console e-banking application in Java). The original version is kept in git under the tag `original`;
+all changes can be seen with `git diff original`.
 
-## Запуск
+## How to run
 
-Нужна Java 17 или новее.
+Requires Java 17 or newer.
 
-- IntelliJ IDEA: File > Open > папка проекта, дождаться импорта Gradle, запустить `Main` или тесты.
-- Терминал: `./gradlew test` (Windows: `gradlew.bat test`).
-- Пример запуска программы:
+- IntelliJ IDEA: File > Open > project folder, wait for the Gradle import, then run `Main` or the tests.
+- Terminal: `./gradlew test` (Windows: `gradlew.bat test`).
+- Run the program:
   `./gradlew run --args="common/exchangeRates.csv testFraud/stockValues.csv testFraud/commands.txt"`
 
-Аргументы читаются относительно `src/main/resources`.
+Arguments are resolved relative to `src/main/resources`.
 
-## Команды
+## Commands
 
-| Команда | Что делает |
+| Command | Description |
 |---|---|
-| `CREATE USER <email> <имя> <фамилия> <адрес>` | создать пользователя |
-| `ADD FRIEND <email> <emailДруга>` | добавить друга (переводы только друзьям) |
-| `LIST USER <email>` | данные пользователя |
-| `ADD ACCOUNT <email> <валюта>` | открыть счёт: USD, EUR, GBP, JPY, CAD |
-| `ADD MONEY <email> <валюта> <сумма>` | пополнить счёт |
-| `EXCHANGE MONEY <email> <из> <в> <сумма>` | обмен валют (1% комиссии, если больше 50% баланса) |
-| `TRANSFER MONEY <email> <emailДруга> <валюта> <сумма>` | перевод другу, проходит антифрод |
-| `LIST PORTFOLIO <email>` | счета и акции |
-| `BUY STOCKS <email> <компания> <кол-во>` | купить акции со счёта USD |
-| `RECOMMEND STOCKS` | рекомендации по пересечению SMA(5) и SMA(10) |
-| `BUY PREMIUM <email>` | премиум за 100 USD: без комиссии за обмен, скидка 5% на рекомендованные акции |
-| `LIST ALERTS <email>` | новая: подозрительные переводы пользователя |
+| `CREATE USER <email> <firstname> <lastname> <address>` | create a user |
+| `ADD FRIEND <email> <friendEmail>` | add a friend (money can only be sent to friends) |
+| `LIST USER <email>` | show user data |
+| `ADD ACCOUNT <email> <currency>` | open an account: USD, EUR, GBP, JPY, CAD |
+| `ADD MONEY <email> <currency> <amount>` | deposit money |
+| `EXCHANGE MONEY <email> <from> <to> <amount>` | exchange currency (1% fee if more than 50% of the balance) |
+| `TRANSFER MONEY <email> <friendEmail> <currency> <amount>` | transfer to a friend, checked by fraud detection |
+| `LIST PORTFOLIO <email>` | show accounts and stocks |
+| `BUY STOCKS <email> <company> <quantity>` | buy stocks from the USD account |
+| `RECOMMEND STOCKS` | recommendations based on the SMA(5) / SMA(10) crossover |
+| `BUY PREMIUM <email>` | premium for 100 USD: no exchange fee, 5% discount on recommended stocks |
+| `LIST ALERTS <email>` | new: suspicious transfers of the user |
 
-## Паттерны проектирования
+## Design patterns
 
-| Группа | Паттерн | Где | Какую проблему решает |
+| Group | Pattern | Where | Problem it solves |
 |---|---|---|---|
-| Порождающие | Singleton | `Users` | один реестр пользователей; конструктор сделан private (в оригинале был public) |
-| | Factory (Simple Factory с реестром) | `AccountFactory` | заменил switch по валютам; новая валюта добавляется одной строкой |
-| | Builder | `fraud/Transaction` | транзакция из 6 полей создаётся читаемо и проверяется до создания |
-| Структурные | Decorator | `Account`, `AccountDecorator`, `PremiumAccount` | премиум включается во время работы, без флага `statusPremium` по всему коду |
-| | Adapter | `NationalBankRatesAdapter` | внешний источник курсов (котировки в тенге) подключается вместо CSV без изменений в остальном коде |
-| Поведенческие | Command | `Command`, `CommandRegistry`, `CommandInvoker` | одна команда = один класс; новая команда = новый класс + одна строка регистрации |
-| | Strategy | `StockPricingStrategy`, `StandardPricing`, `PremiumPricing` | разные правила цены акций без if/else |
-| | Template Method | `Account.exchangeMoney` + хук `calculateExchangeFee` | алгоритм обмена в одном месте, комиссия переопределяется |
-| | Chain of Responsibility | `fraud/FraudRule` и правила | правила антифрода подключаются, отключаются и переставляются независимо |
-| | Observer | `FraudDetectionService`, `FraudAlertListener`, `AlertLog`, `EmailAlertNotifier` | уведомления о подозрительных переводах без жёсткой связи с получателями |
+| Creational | Singleton | `Users` | one user registry; the constructor is now private (it was public in the original) |
+| | Factory (Simple Factory with a registry) | `AccountFactory` | replaces the switch over currencies; a new currency is one line |
+| | Builder | `fraud/Transaction` | a 6-field transaction is created in a readable way and validated before it exists |
+| Structural | Decorator | `Account`, `AccountDecorator`, `PremiumAccount` | premium is switched on at runtime, without a `statusPremium` flag passed through the code |
+| | Adapter | `NationalBankRatesAdapter` | an external rate source (quotes in KZT) replaces the CSV without changes elsewhere |
+| Behavioral | Command | `Command`, `CommandRegistry`, `CommandInvoker` | one command = one class; a new command = a new class + one registration line |
+| | Strategy | `StockPricingStrategy`, `StandardPricing`, `PremiumPricing` | different stock pricing rules without if/else |
+| | Template Method | `Account.exchangeMoney` + hook `calculateExchangeFee` | the exchange algorithm lives in one place, the fee is overridable |
+| | Chain of Responsibility | `fraud/FraudRule` and its rules | fraud rules are added, removed and reordered independently |
+| | Observer | `FraudDetectionService`, `FraudAlertListener`, `AlertLog`, `EmailAlertNotifier` | alerts about suspicious transfers without tight coupling to receivers |
 
-## Антифрод (пакет `org.poo.cb.fraud`)
+## Fraud detection (package `org.poo.cb.fraud`)
 
-Цепочка правил по умолчанию (порядок важен: первое сработавшее правило решает):
+Default rule chain (order matters: the first rule that fires decides):
 
-1. `BlacklistRule`: отправитель или получатель в чёрном списке, BLOCK
-2. `AmountLimitRule`: перевод больше 50 000 USD в пересчёте по курсу, BLOCK
-3. `VelocityRule`: больше 5 переводов за минуту, REVIEW
-4. `BalanceDrainRule`: перевод больше 90% баланса, REVIEW
+1. `BlacklistRule`: sender or receiver is blacklisted, BLOCK
+2. `AmountLimitRule`: transfer above 50,000 USD after conversion, BLOCK
+3. `VelocityRule`: more than 5 transfers per minute, REVIEW
+4. `BalanceDrainRule`: transfer above 90% of the balance, REVIEW
 
-BLOCK отменяет перевод, REVIEW пропускает перевод, но оповещает подписчиков.
-Пример сценария: `src/main/resources/testFraud/commands.txt`.
+BLOCK cancels the transfer; REVIEW lets it through but notifies the subscribers.
+Example scenario: `src/main/resources/testFraud/commands.txt`.
 
-## Что исправлено по сравнению с оригиналом
+## Fixed compared to the original
 
-- 5 одинаковых классов `USDAccount`, `EURAccount`, ... с копией метода `exchangeMoney` заменены одним `BasicAccount`.
-- Покупка акций без денег всё равно добавляла акции в портфель.
-- Каждая ошибка печаталась дважды: конструктор исключения сам печатал сообщение.
-- Пустая строка в файле команд роняла разбор всего файла.
-- После неизвестной команды повторно выполнялась предыдущая.
-- Суммы печатались по локали системы: на Windows с русскими или казахскими настройками выходило `1000,00` вместо `1000.00`, и тесты падали.
-- Конструктор Singleton был public.
-- `RecommendStock` наследовал `StockCollection` без причины; удалён неиспользуемый класс `Actions`.
-- Сборка упрощена до чистой Java (убраны Kotlin-плагин и foojay).
+- 5 identical classes `USDAccount`, `EURAccount`, ... with a copy of `exchangeMoney` replaced by one `BasicAccount`.
+- Buying stocks without enough money still added the stocks to the portfolio.
+- Every error was printed twice: the exception constructor printed its own message.
+- An empty line in the command file broke parsing of the whole file.
+- After an unknown command, the previous command was executed again.
+- Amounts were formatted with the system locale: on Windows with Russian or Kazakh settings the output was `1000,00` instead of `1000.00`, and the tests failed.
+- The Singleton constructor was public.
+- `RecommendStock` extended `StockCollection` for no reason; the unused class `Actions` was removed.
+- The build was simplified to plain Java (Kotlin plugin and foojay removed).
 
-Исходные тесты сравнивали вывод только до первой не-JSON строки, поэтому эти ошибки не ловили.
-Новый `ReferenceOutputTest` сверяет весь вывод с эталонами: совпадают 7 наборов из 9 исходных
-(у оригинала было 3 из 9) плюс новый `testFraud`. `test8` не включён: его эталон противоречит
-правилу SMA из задания на данных `test8/stockValues.csv`.
+The original tests compared the output only up to the first non-JSON line, so they did not catch these bugs.
+The new `ReferenceOutputTest` checks the whole output against the reference files: 7 of the 9 original
+scenarios match exactly (the original project matched 3 of 9), plus the new `testFraud`. `test8` is excluded:
+its reference output contradicts the SMA rule from the assignment on the data in `test8/stockValues.csv`.
 
-## Тесты
+## Tests
 
-- `TestEBankingApp`: исходные тесты, без изменений
-- `ReferenceOutputTest`: строгая сверка вывода с эталонами
-- `PatternsTest`: фабрика, Singleton, Decorator, Template Method, Strategy, Adapter, Command
-- `fraud/FraudDetectionTest`: Builder, правила, порядок цепочки, Observer
+- `TestEBankingApp`: the original tests, unchanged
+- `ReferenceOutputTest`: strict comparison of the output with the reference files
+- `PatternsTest`: Factory, Singleton, Decorator, Template Method, Strategy, Adapter, Command
+- `fraud/FraudDetectionTest`: Builder, rules, chain order, Observer
