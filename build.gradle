@@ -1,21 +1,30 @@
 plugins {
     id 'java'
-    id 'org.jetbrains.kotlin.jvm'
+    id 'application'
 }
 
 group = 'org.poo.cb'
-version = '1.0-SNAPSHOT'
+version = '2.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.14.0-rc1'
-    testImplementation platform('org.junit:junit-bom:5.9.1')
+    implementation 'org.jetbrains:annotations:24.1.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.2'
+    testImplementation platform('org.junit:junit-bom:5.10.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.14.0-rc1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    mainClass = 'org.poo.cb.Main'
 }
 
 test {
@@ -23,7 +32,4 @@ test {
     testLogging {
         events "passed", "skipped", "failed"
     }
-}
-kotlin {
-    jvmToolchain(21)
 }
