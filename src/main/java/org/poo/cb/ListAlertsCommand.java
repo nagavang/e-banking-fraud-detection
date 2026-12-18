@@ -1,6 +1,7 @@
 package org.poo.cb;
 
 import org.poo.cb.fraud.AlertLog;
+import java.util.Locale;
 
 /** LIST ALERTS <email>: suspicious transfers made by the user, as JSON. */
 class ListAlertsCommand implements Command {
@@ -14,7 +15,7 @@ class ListAlertsCommand implements Command {
                .append("{\"rule\":\"").append(alert.result().ruleName())
                .append("\",\"decision\":\"").append(alert.result().decision())
                .append("\",\"receiver\":\"").append(alert.transaction().getReceiverEmail())
-               .append("\",\"amount\":\"").append(String.format("%.2f", alert.transaction().getAmount()))
+               .append("\",\"amount\":\"").append(String.format(Locale.ROOT, "%.2f", alert.transaction().getAmount()))
                .append("\",\"currency\":\"").append(alert.transaction().getCurrency())
                .append("\",\"reason\":\"").append(alert.result().reason()).append("\"}");
             separator = ",";

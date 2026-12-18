@@ -30,6 +30,11 @@ final class AccountFactory {
         REGISTRY.put(currency, creator);
     }
 
+    /** Removes a currency; used by tests so a registration does not leak into other tests. */
+    static void unregister(String currency) {
+        REGISTRY.remove(currency);
+    }
+
     static Account create(String currency) {
         Supplier<Account> creator = REGISTRY.get(currency);
         if (creator == null) {

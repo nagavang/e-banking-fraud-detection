@@ -21,15 +21,19 @@ public class PatternsTest {
 
     @Test
     public void factoryRejectsUnknownCurrency() {
-        assertThrows(IllegalArgumentException.class, () -> AccountFactory.create("KZT"));
+        assertThrows(IllegalArgumentException.class, () -> AccountFactory.create("XYZ"));
     }
 
     @Test
     public void newCurrencyNeedsOnlyOneRegistration() throws Exceptions {
         AccountFactory.register("KZT", () -> new BasicAccount("KZT"));
-        Portofolio portofolio = new Portofolio();
-        portofolio.addAccount("KZT");
-        assertEquals("KZT", portofolio.getAccount("KZT").getAccountType());
+        try {
+            Portofolio portofolio = new Portofolio();
+            portofolio.addAccount("KZT");
+            assertEquals("KZT", portofolio.getAccount("KZT").getAccountType());
+        } finally {
+            AccountFactory.unregister("KZT"); // tests must not depend on each other's order
+        }
     }
 
     // ---------- Singleton ----------

@@ -1,6 +1,7 @@
 package org.poo.cb.fraud;
 
 import java.io.PrintStream;
+import java.util.Locale;
 
 /**
  * Observer that imitates an e-mail to the security team. Writes to an
@@ -18,7 +19,7 @@ public class EmailAlertNotifier implements FraudAlertListener {
 
     @Override
     public void onSuspiciousTransaction(Transaction t, FraudCheckResult r) {
-        out.printf("[EMAIL to %s] %s %s: %s -> %s, %.2f %s (%s)%n",
+        out.printf(Locale.ROOT, "[EMAIL to %s] %s %s: %s -> %s, %.2f %s (%s)%n",
                 recipient, r.decision(), r.ruleName(), t.getSenderEmail(), t.getReceiverEmail(),
                 t.getAmount(), t.getCurrency(), r.reason());
     }

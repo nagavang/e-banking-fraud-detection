@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.Locale;
 
 public class Portofolio {
     private final HashMap<String, Account> accounts = new HashMap<>();
@@ -65,12 +66,14 @@ public class Portofolio {
         output.append("],\"accounts\":[");
 
         separator = "";
+        // Locale.ROOT: amounts must always use a dot ("1000.00"), even on a computer
+        // with Russian or Kazakh regional settings, where %.2f gives "1000,00".
         for (String currency : AccountFactory.supportedCurrencies()) {
             Account account = accounts.get(currency);
             if (account != null) {
                 output.append(separator)
                       .append("{\"currencyName\":\"").append(currency)
-                      .append("\",\"amount\":\"").append(String.format("%.2f", account.getMoney())).append("\"}");
+                      .append("\",\"amount\":\"").append(String.format(Locale.ROOT, "%.2f", account.getMoney())).append("\"}");
                 separator = ",";
             }
         }
