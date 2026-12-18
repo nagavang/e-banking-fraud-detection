@@ -1,14 +1,11 @@
 package org.poo.cb;
 
-import org.jetbrains.annotations.NotNull;
-
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.time.Clock;
 
 public class Main {
-    private static void prepareData(@NotNull ExchangeRates exchangeRates, @NotNull StockCollection stockCollection, @NotNull String[] args) {
-        exchangeRates.setExchangeRateFromFile(args[0]);
-        stockCollection.setStockPricesFromFile(args[1]);
-    }
     public static void main(String[] args) {
         if (args == null) {
             System.out.println("Running Main");
@@ -20,25 +17,23 @@ public class Main {
             return;
         }
         ExchangeRates exchangeRates = new ExchangeRates();
-        StockCollection stockCollection = new StockCollection();
-        ExecuteCommand executeCommand = new ExecuteCommand();
+        exchangeRates.setExchangeRateFromFile(args[0]);
+        StockCollection stocks = new StockCollection();
+        stocks.setStockPricesFromFile(args[1]);
 
         Users users = Users.getInstance();
-        prepareData(exchangeRates, stockCollection, args);
-        try {
-            BufferedReader br = new BufferedReader(new FileReader("src/main/resources/" + args[2]));
-            String line = br.readLine();
-            while (line != null) {
-                String[] vars = line.split(" ");
-                String command = vars[0] + " " + vars[1];
-                executeCommand.getInstanceOfCommand(command);
-                executeCommand.executeCommand(vars, exchangeRates, stockCollection);
-                line = br.readLine();
+        BankContext context = new BankContext(users, exchangeRates, stocks, Clock.systemDefaultZone());
+        CommandInvoker invoker = new CommandInvoker(CommandRegistry.withDefaultCommands(), context);
+
+        try (BufferedReader br = new BufferedReader(new FileReader("src/main/resources/" + args[2]))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                invoker.run(line);
             }
-            br.close();
-        } catch (Exception e) {
+        } catch (IOException e) {
             System.out.println("Error: " + e.getMessage());
+        } finally {
+            users.resetData();
         }
-        users.resetData();
     }
 }

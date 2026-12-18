@@ -1,9 +1,13 @@
 package org.poo.cb;
 
-public class Exceptions extends Exception{
+/**
+ * Business errors of the bank. The original constructor also printed the
+ * message, so every error appeared twice in the output (once here, once in
+ * the command's catch). Printing is now done only by CommandInvoker.
+ */
+public class Exceptions extends Exception {
     public Exceptions(String message) {
         super(message);
-        System.out.println(message);
     }
 
     static class UserAlreadyExists extends Exceptions {
