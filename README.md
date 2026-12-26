@@ -1,7 +1,12 @@
-# e-Banking System with Fraud Detection
+# SFT6212 - Design Patterns - Topic 23: Online Banking and Fraud Detection System
 
-Course project for Software Design (design patterns).
-Topic: Online Banking and Fraud Detection System.
+Student: Aybar Janbirov, SIS-2412 CS. Instructor: Olimjon Baimuratov.
+
+A console e-banking application in Java, refactored with 10 design patterns (creational, structural and behavioral) and extended with a fraud detection module that checks every money transfer.
+
+- Project report: [Word](docs/JanbirovAybar_Report.docx)
+- Presentation: [PDF](docs/JanbirovAybar_Presentation.pdf)
+- Video: [Watch on YouTube](https://youtu.be/_gCFwJupHwE)
 
 Based on the open-source project [robertpaulp/e-banking-system](https://github.com/robertpaulp/e-banking-system)
 (a console e-banking application in Java). The original version is kept in git under the tag `original`;
