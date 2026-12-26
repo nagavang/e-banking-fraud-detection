@@ -8,6 +8,8 @@ A console e-banking application in Java, refactored with 10 design patterns (cre
 - Presentation: [PDF](docs/JanbirovAybar_Presentation.pdf)
 - Video: [Watch on YouTube](https://youtu.be/_gCFwJupHwE)
 
+[![Watch the project defense on YouTube](https://img.youtube.com/vi/_gCFwJupHwE/hqdefault.jpg)](https://youtu.be/_gCFwJupHwE)
+
 Based on the open-source project [robertpaulp/e-banking-system](https://github.com/robertpaulp/e-banking-system)
 (a console e-banking application in Java). The original version is kept in git under the tag `original`;
 all changes can be seen with `git diff original`.
